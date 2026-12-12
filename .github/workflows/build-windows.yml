@@ -20,10 +20,12 @@ jobs:
       - name: Package
         shell: pwsh
         run: |
-          $p = Get-ChildItem -Path build -Recurse -Directory -Filter RefMatch.vst3 | Select-Object -First 1
-          if (-not $p) { throw "RefMatch.vst3 not found" }
+          Write-Host "Searching for built plugin..."
+          Get-ChildItem -Path build -Recurse -Filter "RefMatch.vst3" | ForEach-Object { Write-Host $_.FullName }
+          $found = Get-ChildItem -Path build -Recurse -Filter "RefMatch.vst3" | Sort-Object { $_.FullName.Length } | Select-Object -First 1
+          if (-not $found) { throw "RefMatch.vst3 not found" }
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item -Recurse -Path $p.FullName -Destination dist/
+          Copy-Item -Recurse -Path $found.FullName -Destination dist/
           Compress-Archive -Path dist/RefMatch.vst3 -DestinationPath RefMatch-Windows-VST3.zip
 
       - uses: actions/upload-artifact@v4
