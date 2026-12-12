@@ -17,6 +17,16 @@ jobs:
       - name: Build
         run: cmake -B build -DREFMATCH_BUILD_PLUGIN=ON
 
+      - name: Debug - list outputs
+        shell: pwsh
+        run: |
+          Write-Host "=== all .vst3 anywhere ==="
+          Get-ChildItem -Path . -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -like "*.vst3" } | ForEach-Object { Write-Host $_.FullName }
+          Write-Host "=== artefacts folders ==="
+          Get-ChildItem -Path build -Recurse -Directory -Filter "*_artefacts" -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_.FullName }
+          Write-Host "=== top of build folder ==="
+          Get-ChildItem -Path build | ForEach-Object { Write-Host $_.Name }
+
       - name: Package
         shell: pwsh
         run: |
